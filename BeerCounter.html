@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Beer Counter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background:#f2f2f2;
+}
+
+h1{
+    margin-top:20px;
+}
+
+.container{
+    max-width:400px;
+    margin:auto;
+}
+
+.person{
+    background:white;
+    padding:15px;
+    margin:10px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:20px;
+}
+
+.total{
+    font-size:24px;
+    font-weight:bold;
+    margin-top:20px;
+}
+
+input{
+    padding:10px;
+    font-size:16px;
+}
+
+button{
+    font-size:18px;
+    padding:6px 14px;
+    margin-left:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>
+🍺 Beer Counter
+</h1>
+
+<div>
+<input id="newName" placeholder="Enter name">
+<button onclick="addPerson()">Add</button>
+</div>
+
+<div class="container" id="list"></div>
+
+<div class="total">
+TOTAL: <span id="total">0</span>
+</div>
+
+<br>
+<button onclick="reset()">Reset</button>
+
+<script>
+
+let people = JSON.parse(localStorage.getItem("people")) || [];
+let counts = JSON.parse(localStorage.getItem("beerCounts")) || {};
+
+function render(){
+
+    let list = document.getElementById("list");
+    list.innerHTML="";
+
+    let total = 0;
+
+    people.forEach(name=>{
+
+        if(!counts[name]) counts[name]=0;
+
+        total += counts[name];
+
+        let div=document.createElement("div");
+        div.className="person";
+
+        div.innerHTML=`
+            <span>${name}</span>
+            <span>
+                <button onclick="add('${name}')">+</button>
+                ${counts[name]}
+            </span>
+        `;
+
+        list.appendChild(div);
+    });
+
+    document.getElementById("total").innerText = total;
+
+    localStorage.setItem("beerCounts",JSON.stringify(counts));
+    localStorage.setItem("people",JSON.stringify(people));
+}
+
+function add(name){
+    counts[name]++;
+    render();
+}
+
+function addPerson(){
+
+    let name = document.getElementById("newName").value.trim();
+
+    if(name === "") return;
+
+    if(!people.includes(name)){
+        people.push(name);
+        counts[name]=0;
+    }
+
+    document.getElementById("newName").value="";
+    render();
+}
+
+function reset(){
+    counts={};
+    render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
